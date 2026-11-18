@@ -45,14 +45,10 @@ headphones <- headphones |>
   )
 ```
 
-```{r}
-# Has my listening volume changed over the years? 
-ggplot(headphones, aes(x = factor(year), y = decibels)) +
-  geom_boxplot() +
-  labs(x = "Year", y = "Headphone volume (dB)")
-```
 
 ```{r}
+
+#PVJ VERSION #1
 #Do I listen louder at certain times of day?
 headphones |>
   group_by(hour) |>
@@ -64,6 +60,7 @@ headphones |>
   labs(x = "Hour of day", y = "Average volume (dB)")
 ```
 ```{r}
+#PVJ VERSION #2
 headphones |>
   group_by(hour) |>
   summarize(avg_db = mean(decibels), n = n()) |>
@@ -77,15 +74,36 @@ headphones |>
   #geom_hline(yintercept = 80, linetype = "dashed") +
   labs(title = "Anna's Average Daily Headphone Volume",
        subtitle = "I listen most often late at night and in the early morning, but that's also when my volume is lowest",
-       x = "Hour of day",
-       y = "Average volume (dB)",
+       x = "Hour of Day",
+       y = "Average Volume (dB)",
        size = "Number of\nrecordings",
-       caption = "Source: Anna's Apple Health data, 2016–2026")
+       caption = "Source: Anna's Apple Health Data, 2016–2026")
 ```
 
+
 ```{r}
-# Which days of the week am I loudest?
-ggplot(headphones, aes(x = day_of_week, y = decibels)) +
-  geom_boxplot() +
-  labs(x = "Day of week", y = "Headphone volume (dB)")
+#PVJ VERSION 3
+hourly <- headphones |>
+  group_by(hour) |>
+  summarize(avg_db = mean(decibels), n = n())
+
+hourly |>
+  ggplot(aes(x = hour, y = avg_db)) +
+  geom_line(color = "gray60") +
+  geom_point(aes(size = n), color = "hotpink") +
+  scale_x_continuous(breaks = seq(0, 21, by = 3),
+                     labels = c("12am", "3am", "6am", "9am", "12pm", "3pm", "6pm", "9pm")) +
+  scale_y_continuous(expand = expansion(mult = 0.12)) +
+  scale_size_continuous(range = c(2, 7),
+                        breaks = c(2000, 4000, 6000),
+                        labels = scales::comma,
+                        name = "Listening sessions (bigger = more often)") +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        plot.caption = element_text(hjust = 0, size = 10, color = "gray30")) +
+  labs(title = "Anna's Average Headphone Volume by Hour of Day",
+       x = "Hour of Day",
+       y = "Average Volume (dB)",
+       caption = "I listen most often late at night and in the early morning, but that's also when my volume is lowest.\n\nSource: Anna's Apple Health Data, 2016–2026")
 ```
+

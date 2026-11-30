@@ -107,3 +107,30 @@ hourly |>
        caption = "I listen most often late at night and in the early morning, but that's also when my volume is lowest.\n\nSource: Anna's Apple Health Data, 2016–2026")
 ```
 
+```{r}
+#PVJ FINAL VERSION 4
+hourly <- headphones |>
+  group_by(hour) |>
+  summarize(avg_db = mean(decibels), n = n())
+
+hourly |>
+  ggplot(aes(x = hour, y = avg_db)) +
+  geom_line(color = "gray60") +
+  geom_point(aes(size = n), color = "hotpink") +
+  scale_x_continuous(breaks = seq(0, 21, by = 3),
+                     labels = c("12am", "3am", "6am", "9am", "12pm", "3pm", "6pm", "9pm")) +
+  scale_y_continuous(expand = expansion(mult = 0.12)) +
+  scale_size_continuous(range = c(2, 7),
+                        breaks = c(2000, 4000, 6000),
+                        labels = scales::comma,
+                        name = "Listening sessions (bigger = more often)") +
+  theme_classic() +
+  theme(legend.position = "bottom",
+        plot.caption = element_text(hjust = 0, size = 10, color = "gray30")) +
+  labs(title = "Anna’s Average Headphone Volume and Listening Frequency by Hour of Day",
+       subtitle = "I listen most often late at night and in the early morning, but that's also when my volume is lowest.", 
+       x = "Hour of Day",
+       y = "Average Volume (dB)",
+       caption = "Plot created by Anna Fratto\nPlot Created: Nov 18, 2026 \nData Source: Anna's iPhone Apple Health Data from 2016–2026")
+```
+
